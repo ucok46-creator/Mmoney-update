@@ -1809,7 +1809,13 @@ body.keyboard-open .bottom-nav { display: none !important; }
 html { scrollbar-gutter: stable; }
 
 /* Sidebar bisa disembunyikan (desktop) */
-.sidebar { transition: margin-left .25s ease, visibility .25s; }
-body.sidebar-hidden .sidebar { margin-left: -260px; visibility: hidden; }
+.sidebar { transition: width .25s ease; }
+body.sidebar-hidden .sidebar { width: 76px; padding-left: 12px; padding-right: 12px; overflow-x: hidden; }
+body.sidebar-hidden .sidebar :is(.brand-text, .nav-label, .nav-badge, kbd),
+body.sidebar-hidden .sidebar :is(.nav-item, .sidebar-footer button) > span:not(.avatar),
+body.sidebar-hidden .sidebar .btn-quick-add > span:not(:first-child) { display: none; }
+body.sidebar-hidden .sidebar :is(.brand, .nav-item, .btn-quick-add, .sidebar-footer button) { justify-content: center; padding-left: 0; padding-right: 0; }
 .sidebar-toggle { display: grid; place-items: center; width: 34px; height: 34px; border: 0; border-radius: 8px; background: transparent; color: var(--text-muted); cursor: pointer; }
 .sidebar-toggle:hover { background: var(--accent-soft); color: var(--accent); }
+body.sidebar-hidden .sidebar .btn-quick-add > * { display: none; }
+body.sidebar-hidden .sidebar .btn-quick-add::after { content: "+"; font-size: 22px; line-height: 1.2; }

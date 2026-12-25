@@ -1375,8 +1375,12 @@
   function apply(hidden) {
     document.body.classList.toggle('sidebar-hidden', hidden);
     btn.setAttribute('aria-expanded', String(!hidden));
-    btn.setAttribute('aria-label', hidden ? 'Tampilkan sidebar' : 'Sembunyikan sidebar');
+    btn.setAttribute('aria-label', hidden ? 'Lebarkan sidebar' : 'Ciutkan sidebar');
   }
+  // nama menu muncul saat kursor diarahkan ke ikon
+  document.querySelectorAll('.sidebar button[data-nav], .sidebar .btn-quick-add').forEach(el => {
+    el.title = el.textContent.replace(/\s+/g, ' ').replace(/^\+\s*| [N0-9]+$/g, '').trim();
+  });
   let saved = false;
   try { saved = localStorage.getItem(KEY) === '1'; } catch (e) {}
   apply(saved);

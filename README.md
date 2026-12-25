@@ -1,40 +1,35 @@
-# Mmoney Web
+# Mmoney Web — Desktop Edition
 
-Versi web responsif (Chrome desktop & mobile) dari desain Figma **Mmoney** (`nyoba-aja`).
+Versi **desktop widescreen** dari proyek Mmoney (`https://mmoney1.vercel.app/`), menjaga seluruh fitur dari versi mobile kamu sekaligus menghadirkan layout dashboard desktop yang lega dengan sidebar permanen, topbar, dan bento grid.
 
 ## Struktur File
 
 ```text
-mmoney-web/
-├── index.html       # Struktur HTML semantik & semua halaman/modal
-├── css/
-│   └── styles.css   # Design tokens (light/dark), layout bento, komponen & responsif
-├── js/
-│   ├── data.js      # Konstanta, palet pastel, nama bulan/hari & data awal
-│   └── app.js       # State, localStorage, kalender, grafik, modal & CRUD transaksi
-├── assets/
-│   └── logo.svg     # Logo dompet Mmoney (favicon & ikon)
-├── manifest.json    # Konfigurasi dasar Web App / PWA untuk Chrome
+mmoney-desktop/
+├── index.html       # Struktur HTML desktop (sidebar, topbar, views & modal)
+├── styles.css       # Design system desktop-first (light/dark) + fallback mobile
+├── data.js          # Konstanta, palet pastel, tanggal dinamis & state awal
+├── app.js           # Logika akun dummy, localStorage per akun, kalender, grafik & CRUD
+├── logo.svg         # Logo dompet Mmoney (favicon & PWA)
+├── manifest.json    # Konfigurasi dasar Web App / PWA
+├── .gitignore
 └── README.md
 ```
 
-## Cara Menjalankan di Chrome
+## Yang Diperbarui dari Versi Mobile
 
-1. **Paling cepat:** buka langsung file `index.html` di Google Chrome (double-click).
-2. **Dengan server lokal (disarankan untuk PWA / manifest):**
-   ```bash
-   cd mmoney-web
-   python3 -m http.server 8000
-   ```
-   Lalu buka `http://localhost:8000` di Chrome.
+- **Sidebar & Topbar Desktop permanen:** menghapus override `max-width: 430px` dan menampilkan navigasi kiri (`260px`) + topbar tanggal real-time (`Asia/Jakarta`) + tombol cepat `Catat transaksi` (shortcut keyboard `N`).
+- **Layout Bento Widescreen:**
+  - **Beranda:** hero saldo + 2 kartu KPI (`Tagihan bulan ini` & `Total tabungan`), grid dompet, transaksi terbaru, grafik 7 hari terakhir, kalender tagihan, dan target tabungan.
+  - **Statistik:** baris ringkasan 3 kolom (Total + Tren mingguan + Insight) dan split 2 kolom (breakdown kategori + riwayat transaksi yang bisa dicari).
+  - **Modal Desktop di tengah layar** (tidak dipaksa bottom-sheet saat di layar lebar).
+- **Perbaikan bug kecil:**
+  - Profil di **sidebar** sekarang otomatis sinkron dengan akun yang login (`Ucok`, `Budi`, `Siti`, atau `Belum masuk`) — sebelumnya masih tertulis statis.
+  - Label jatuh tempo tagihan sekarang memakai bulan berjalan otomatis (`MONTH_SHORT[now.getMonth()]`), bukan hardcoded `Des`.
+  - Empty state **Atur dompet** di Beranda menyediakan tombol `+ Tambah dompet` langsung.
+  - File `logo.svg` disertakan agar favicon dan manifest tidak 404 saat di-deploy ke Vercel / GitHub Pages.
 
-## Fitur Utama
+## Cara Menjalankan / Deploy
 
-- **Beranda:** Saldo dompet + filter dompet, pintasan catat cepat, target tabungan, kalender tagihan, dan grafik pengeluaran 7 hari terakhir.
-- **Tagihan:** Daftar tagihan rutin dengan filter (`Semua`, `Belum bayar`, `Lunas`), centang status bayar, tambah/hapus, dan kalender jatuh tempo.
-- **Statistik:** Toggle `Pengeluaran / Pemasukan`, filter bulan & dompet, progress bar per kategori, insight dinamis, pencarian, dan **Detail Transaksi Bento** (edit/hapus).
-- **Target Tabungan:** Total terkumpul dinamis, progress bar akurat, buat target baru, dan top-up saldo dari dompet.
-- **Kelola Dompet:** Multi dompet dengan pilihan ikon & warna pastel.
-- **Akun kamu:** Tema terang/gelap, kelola kategori kustom, ekspor CSV, reset data contoh, dan preview halaman masuk.
-
-> Data disimpan otomatis di `localStorage` browser (`mmoney_web_state_v1`).
+- **Lokal di Chrome:** buka langsung `index.html` atau jalankan `python3 -m http.server 8000`.
+- **Deploy ke Vercel / GitHub Pages:** upload seluruh isi folder `mmoney-desktop/` ke root repository kamu (tanpa perlu build step atau API key).

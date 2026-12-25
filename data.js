@@ -1,5 +1,5 @@
 /**
- * Mmoney Web — Konstanta, Palet Warna & Data Awal
+ * Mmoney Web (Desktop Edition) — Konstanta, Palet Warna & Data Awal
  * Sumber desain: Figma (nyoba-aja / Mmoney)
  */
 

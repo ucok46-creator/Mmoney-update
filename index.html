@@ -3,16 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mmoney — Buku Saku & Keuangan Harian</title>
-  <meta name="description" content="Aplikasi web keuangan harian Mmoney untuk mencatat pemasukan, pengeluaran, jadwal tagihan, statistik kategori, dompet, dan target tabungan." />
+  <title>Mmoney — Buku Saku &amp; Keuangan Harian (Desktop)</title>
+  <meta name="description" content="Aplikasi web keuangan harian Mmoney versi desktop untuk mencatat pemasukan, pengeluaran, jadwal tagihan, statistik kategori, dompet, dan target tabungan." />
   <link rel="icon" type="image/svg+xml" href="logo.svg" />
   <link rel="manifest" href="manifest.json" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261225e" />
+  <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
+  <!-- Splash Screen (from uploaded Vercel version) -->
   <div class="splash-screen" id="splashScreen" aria-label="Memuat Mmoney" role="status">
     <div class="splash-content">
       <div class="splash-logo" aria-hidden="true">
@@ -40,10 +41,9 @@
   </div>
 
   <div class="app-shell">
-    <!-- Desktop Sidebar -->
+    <!-- Persistent Desktop Sidebar -->
     <aside class="sidebar" aria-label="Navigasi utama">
       <a href="#beranda" class="brand" data-nav="beranda">
-        <!-- Hand-drawn Mmoney Wallet Logo (matches Figma 21 Splash Screen) -->
         <svg class="brand-logo" viewBox="0 0 64 56" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
           <path d="M16 18L36 7L44 21L21 25L16 18Z" fill="#d5e8dc" stroke="#4a4f4d" stroke-width="2.6" stroke-linejoin="round"/>
           <path d="M24 19L45 10L51 22L27 26L24 19Z" fill="#bce8d5" stroke="#4a4f4d" stroke-width="2.6" stroke-linejoin="round"/>
@@ -60,12 +60,15 @@
       </a>
 
       <button class="btn-quick-add" id="btnSidebarAdd" type="button">
-        <span>+</span>
-        <span>Catat transaksi</span>
+        <span class="btn-quick-add-inner">
+          <span style="font-size:18px;line-height:1;">+</span>
+          <span>Catat transaksi</span>
+        </span>
+        <span class="kbd-hint" aria-hidden="true">N</span>
       </button>
 
       <nav class="sidebar-nav">
-        <span class="nav-label">Menu</span>
+        <span class="nav-label">Menu utama</span>
         <button class="nav-item active" data-nav="beranda" type="button">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 10v9a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-9"/></svg>
           <span>Beranda</span>
@@ -90,23 +93,26 @@
       </nav>
 
       <div class="sidebar-footer">
-        <button class="theme-toggle-row" id="sidebarThemeToggle" type="button">
-          <span id="sidebarThemeLabel">Tema terang</span>
-          <span class="theme-pill" id="sidebarThemeIcon">Ganti</span>
-        </button>
-        <button class="user-chip" data-nav="profil" type="button">
-          <div class="avatar">SJ</div>
-          <div class="user-chip-info">
-            <div class="user-chip-name">Sayyid Jafar</div>
-            <div class="user-chip-email">sayyid@email.com</div>
-          </div>
+        <button class="nav-item" data-nav="profil" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-6 8-6s8 2 8 6"/></svg>
+          <span>Akun &amp; pengaturan</span>
         </button>
       </div>
     </aside>
 
     <!-- Main Area -->
     <div class="main-area">
-      <!-- Mobile Header -->
+      <!-- Desktop Topbar -->
+      <header class="desktop-topbar">
+        <div class="topbar-left">
+          <span class="topbar-date" id="liveDateTime"></span>
+        </div>
+        <div class="topbar-right">
+          <button class="header-auth-btn" id="desktopAuthButton" type="button">Masuk</button>
+        </div>
+      </header>
+
+      <!-- Mobile Topbar (only below 820px) -->
       <header class="mobile-topbar">
         <div style="display:flex;align-items:center;gap:9px;">
           <svg width="32" height="28" viewBox="0 0 64 56" fill="none" aria-hidden="true">
@@ -119,9 +125,7 @@
           </svg>
           <span style="font-weight:800;font-size:17px;">Mmoney</span>
         </div>
-        <div style="display:flex;align-items:center;gap:8px;">
-          <button class="header-auth-btn" id="headerAuthButton" type="button">Masuk</button>
-        </div>
+        <button class="header-auth-btn" id="headerAuthButton" type="button">Masuk</button>
       </header>
 
       <main class="content-wrap">
@@ -129,21 +133,23 @@
         <section class="view active" id="view-beranda">
           <div class="page-header">
             <div>
-              <div class="page-eyebrow" id="liveDateTime"></div>
+              <div class="page-eyebrow">Ringkasan keuangan</div>
               <h1 class="page-title" id="homeGreeting">Halo, pengunjung 👋</h1>
+              <p class="page-subtitle">Pantau saldo dompet, tagihan jatuh tempo, target tabungan, dan pola belanja mingguan.</p>
             </div>
           </div>
 
-          <div class="grid-beranda">
-            <!-- Left Main Column -->
-            <div class="stack">
-              <!-- Hero Balance Card -->
-              <div class="card-hero">
+          <!-- Top Widescreen Row: Hero Saldo + 2 KPI Tiles -->
+          <div class="beranda-top-grid">
+            <div class="card-hero">
+              <div>
                 <div class="hero-top">
                   <span class="card-label">Saldo dompet</span>
                   <select class="hero-select" id="homeWalletFilter" aria-label="Filter dompet"></select>
                 </div>
                 <div class="hero-amount tabular" id="homeHeroBalance">Rp 0</div>
+              </div>
+              <div>
                 <div class="hero-metrics">
                   <div class="hero-metric">
                     <span class="hero-metric-label">Pemasukan bulan ini</span>
@@ -155,19 +161,35 @@
                   </div>
                 </div>
               </div>
+            </div>
 
-              <!-- Wallet Selector -->
+            <div class="kpi-stack">
+              <div class="card card-lavender kpi-card" data-nav="tagihan" role="button" tabindex="0">
+                <div class="card-label">Tagihan bulan ini</div>
+                <div class="kpi-amount tabular" id="homeKpiBills">Rp 0</div>
+                <div style="font-size:12.5px;color:var(--text-secondary);font-weight:600;" id="homeKpiBillsMeta">0 tagihan terjadwal</div>
+              </div>
+              <div class="card card-mint kpi-card" data-nav="target" role="button" tabindex="0">
+                <div class="card-label" style="color:var(--accent-on-mint);opacity:0.8;">Total tabungan</div>
+                <div class="kpi-amount tabular" id="homeKpiGoals" style="color:var(--accent-on-mint);">Rp 0</div>
+                <div style="font-size:12.5px;color:var(--accent-on-mint);opacity:0.85;font-weight:600;" id="homeKpiGoalsMeta">0 target aktif</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Main 2-Column Bento Workspace -->
+          <div class="grid-main-aside">
+            <div class="stack">
               <div>
                 <div class="section-head">
                   <h2 class="section-title">Atur dompet</h2>
                   <button class="link-action" data-nav="dompet" type="button">Kelola →</button>
                 </div>
-                <div class="card" style="padding:12px;">
+                <div class="card" style="padding:14px;">
                   <div class="wallet-grid" id="homeWalletGrid"></div>
                 </div>
               </div>
 
-              <!-- Recent Transactions -->
               <div>
                 <div class="section-head">
                   <h2 class="section-title">Transaksi terbaru</h2>
@@ -177,27 +199,7 @@
               </div>
             </div>
 
-            <!-- Right Rail -->
             <div class="stack">
-              <!-- Target Tabungan Preview -->
-              <div>
-                <div class="section-head">
-                  <h2 class="section-title">Target tabungan</h2>
-                  <button class="link-action" data-nav="target" type="button">Lihat semua →</button>
-                </div>
-                <div class="grid-two" id="homeTargetPreview"></div>
-              </div>
-
-              <!-- Kalender Tagihan -->
-              <div>
-                <div class="section-head">
-                  <h2 class="section-title">Kalender tagihan</h2>
-                  <button class="link-action" data-nav="tagihan" type="button">Kelola →</button>
-                </div>
-                <div class="card" id="homeCalendarCard"></div>
-              </div>
-
-              <!-- Weekly Bar Chart (Catatu-inspired) -->
               <div class="card">
                 <div class="section-head" style="margin-bottom:4px;">
                   <div>
@@ -207,6 +209,22 @@
                   <span class="tag-pill" id="homePeakDayLabel">—</span>
                 </div>
                 <div class="bar-chart" id="homeWeeklyChart"></div>
+              </div>
+
+              <div>
+                <div class="section-head">
+                  <h2 class="section-title">Kalender tagihan</h2>
+                  <button class="link-action" data-nav="tagihan" type="button">Kelola →</button>
+                </div>
+                <div class="card" id="homeCalendarCard"></div>
+              </div>
+
+              <div>
+                <div class="section-head">
+                  <h2 class="section-title">Target tabungan</h2>
+                  <button class="link-action" data-nav="target" type="button">Lihat semua →</button>
+                </div>
+                <div class="grid-two" id="homeTargetPreview"></div>
               </div>
             </div>
           </div>
@@ -225,7 +243,7 @@
             </div>
           </div>
 
-          <div class="grid-beranda">
+          <div class="grid-main-aside">
             <div class="stack">
               <div class="card card-lavender">
                 <div class="card-label">Total tagihan bulan ini</div>
@@ -250,7 +268,7 @@
               <div class="card" id="billsCalendarCard"></div>
               <div class="card card-yellow">
                 <div class="card-label">Tips pengingat</div>
-                <p style="margin:6px 0 0;font-size:13px;line-height:1.5;">
+                <p style="margin:6px 0 0;font-size:13px;line-height:1.55;">
                   Centang kotak di samping tagihan saat sudah dibayar. Tanggal yang dilingkari hijau di kalender menandakan ada tagihan jatuh tempo.
                 </p>
               </div>
@@ -273,62 +291,62 @@
                 <option value="all">Semua bulan</option>
               </select>
               <select class="select-pill" id="statsWalletFilter" aria-label="Filter dompet"></select>
+              <div class="segmented" style="width:240px;padding:3px;">
+                <button class="seg-btn active" data-stats-type="expense" type="button" style="padding:6px 10px;">Pengeluaran</button>
+                <button class="seg-btn" data-stats-type="income" type="button" style="padding:6px 10px;">Pemasukan</button>
+              </div>
             </div>
           </div>
 
-          <div class="segmented" style="max-width:420px;margin-bottom:18px;">
-            <button class="seg-btn active" data-stats-type="expense" type="button">Pengeluaran</button>
-            <button class="seg-btn" data-stats-type="income" type="button">Pemasukan</button>
-          </div>
-
-          <div class="grid-beranda">
-            <div class="stack">
-              <div class="card-hero">
-                <div class="card-label" id="statsTotalLabel">Total pengeluaran</div>
-                <div class="hero-amount tabular" id="statsTotalAmount">Rp 0</div>
-                <div style="font-size:13px;font-weight:600;" id="statsTotalCompare" class="text-pos-hero">—</div>
-              </div>
-
+          <!-- 3-Column Desktop Summary Row -->
+          <div class="stats-top-grid">
+            <div class="card-hero">
               <div>
-                <div class="section-head">
-                  <h2 class="section-title" id="statsBreakdownTitle">Ke mana uangmu pergi?</h2>
-                  <span style="font-size:12px;color:var(--text-muted);font-weight:600;" id="statsTxCountLabel">0 transaksi</span>
-                </div>
-                <div class="stack-sm" id="statsCategoryList"></div>
+                <div class="card-label" id="statsTotalLabel">Total pengeluaran</div>
+                <div class="hero-amount tabular" id="statsTotalAmount" style="font-size:34px;">Rp 0</div>
               </div>
+              <div style="font-size:13px;font-weight:600;" id="statsTotalCompare" class="text-pos-hero">—</div>
             </div>
 
-            <div class="stack">
-              <div class="card">
-                <div class="section-head" style="margin-bottom:4px;">
-                  <div>
-                    <div class="card-label">Tren mingguan</div>
-                    <h2 class="section-title" style="font-size:16px;margin-top:2px;" id="statsChartTitle">Hari apa paling tinggi?</h2>
-                  </div>
-                  <span class="tag-pill" id="statsAvgLabel">Rata-rata / hari</span>
+            <div class="card">
+              <div class="section-head" style="margin-bottom:2px;">
+                <div>
+                  <div class="card-label">Tren mingguan</div>
+                  <h2 class="section-title" style="font-size:16px;margin-top:2px;">Hari apa paling tinggi?</h2>
                 </div>
-                <div class="bar-chart" id="statsWeeklyChart"></div>
+                <span class="tag-pill" id="statsAvgLabel">Rata-rata / hari</span>
               </div>
+              <div class="bar-chart" id="statsWeeklyChart"></div>
+            </div>
 
-              <div class="card card-yellow">
-                <div class="card-label">Insight bulan ini</div>
-                <p style="margin:8px 0 0;font-size:14px;line-height:1.55;font-weight:500;" id="statsInsightText">
-                  Catat transaksi pertamamu untuk melihat ringkasan otomatis.
-                </p>
-              </div>
+            <div class="card card-yellow" style="display:flex;flex-direction:column;justify-content:center;">
+              <div class="card-label">Insight bulan ini</div>
+              <p style="margin:8px 0 0;font-size:14px;line-height:1.6;font-weight:500;" id="statsInsightText">
+                Catat transaksi pertamamu untuk melihat ringkasan otomatis.
+              </p>
             </div>
           </div>
 
-          <!-- Full Transaction History -->
-          <div style="margin-top:24px;">
-            <div class="section-head" style="flex-wrap:wrap;">
-              <h2 class="section-title">Riwayat transaksi</h2>
-              <div class="search-box" style="max-width:300px;">
-                <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-                <input type="text" id="statsSearchInput" placeholder="Cari transaksi atau kategori..." />
+          <!-- 2-Column Breakdown & History -->
+          <div class="grid-main-aside">
+            <div>
+              <div class="section-head">
+                <h2 class="section-title" id="statsBreakdownTitle">Ke mana uangmu pergi?</h2>
+                <span style="font-size:12px;color:var(--text-muted);font-weight:600;" id="statsTxCountLabel">0 transaksi</span>
               </div>
+              <div class="stack-sm" id="statsCategoryList"></div>
             </div>
-            <div class="tx-list" id="statsTxList"></div>
+
+            <div>
+              <div class="section-head" style="flex-wrap:wrap;">
+                <h2 class="section-title">Riwayat transaksi</h2>
+                <div class="search-box" style="max-width:260px;">
+                  <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                  <input type="text" id="statsSearchInput" placeholder="Cari transaksi atau kategori..." />
+                </div>
+              </div>
+              <div class="tx-list" id="statsTxList"></div>
+            </div>
           </div>
         </section>
 
@@ -345,7 +363,7 @@
             </div>
           </div>
 
-          <div class="card card-mint" style="margin-bottom:18px;">
+          <div class="card card-mint" style="margin-bottom:20px;">
             <div class="card-label" style="color:var(--accent-on-mint);opacity:0.8;">Total terkumpul</div>
             <div class="hero-amount tabular" id="goalsTotalSaved" style="color:var(--accent-on-mint);margin-bottom:4px;">Rp 0</div>
             <div style="font-size:13px;font-weight:600;opacity:0.85;" id="goalsSummaryText">Dari 0 target aktif</div>
@@ -367,7 +385,7 @@
             </div>
           </div>
 
-          <div class="card-hero" style="margin-bottom:18px;">
+          <div class="card-hero" style="margin-bottom:20px;">
             <div class="card-label">Total semua dompet</div>
             <div class="hero-amount tabular" id="walletsTotalBalance" style="margin-bottom:4px;">Rp 0</div>
             <div style="font-size:13px;color:var(--text-hero-muted);" id="walletsCountText">0 dompet terdaftar</div>
@@ -382,18 +400,18 @@
             <div>
               <div class="page-eyebrow">Tampilan &amp; akun</div>
               <h1 class="page-title">Akun kamu</h1>
-              <p class="page-subtitle">Atur tema, kategori transaksi, ekspor data, atau lihat tampilan awal.</p>
+              <p class="page-subtitle">Atur tema, kategori transaksi, ekspor data, atau ganti akun demo.</p>
             </div>
           </div>
 
-          <div class="grid-beranda">
+          <div class="grid-main-aside">
             <div class="stack">
               <div class="card" style="display:flex;align-items:center;gap:16px;">
-                <div class="avatar" id="profileAvatar" style="width:58px;height:58px;font-size:20px;">?</div>
+                <div class="avatar" id="profileAvatar" style="width:60px;height:60px;font-size:22px;">?</div>
                 <div style="flex:1;min-width:0;">
-                  <div id="profileName" style="font-weight:800;font-size:18px;">Belum masuk</div>
+                  <div id="profileName" style="font-weight:800;font-size:19px;">Belum masuk</div>
                   <div id="profileEmail" style="color:var(--text-muted);font-size:13px;">Masuk untuk menyimpan data akun</div>
-                  <div id="profileStatus" style="margin-top:6px;display:inline-flex;align-items:center;gap:6px;background:var(--accent-soft);color:var(--accent);padding:3px 9px;border-radius:99px;font-size:11px;font-weight:700;">Mode lokal</div>
+                  <div id="profileStatus" style="margin-top:6px;display:inline-flex;align-items:center;gap:6px;background:var(--accent-soft);color:var(--accent);padding:3px 10px;border-radius:99px;font-size:11px;font-weight:700;">Mode lokal</div>
                 </div>
               </div>
 
@@ -416,12 +434,12 @@
                   </div>
                   <span class="link-action">Unduh →</span>
                 </button>
-                <button class="setting-row" id="btnOpenLoginPreview" type="button">
+                <button class="setting-row" id="btnSwitchAccount" type="button" style="display:none;">
                   <div>
-                    <div style="font-weight:700;">Masuk atau ganti akun</div>
-                    <div style="font-size:12px;color:var(--text-muted);">Gunakan email dummy untuk menyimpan data terpisah</div>
+                    <div style="font-weight:700;">Ganti akun</div>
+                    <div style="font-size:12px;color:var(--text-muted);">Pindah ke akun dummy lain tanpa keluar dulu</div>
                   </div>
-                  <span class="link-action">Buka →</span>
+                  <span class="link-action">Ganti →</span>
                 </button>
                 <button class="setting-row" id="btnDummyLogout" type="button" style="display:none;">
                   <div>
@@ -440,7 +458,6 @@
               </div>
             </div>
 
-            <!-- Kelola Kategori Panel (from Figma 18 & 19) -->
             <div class="card">
               <div class="section-head">
                 <div>
@@ -464,7 +481,7 @@
     </div>
   </div>
 
-  <!-- Mobile Floating Bottom Navigation (matches Figma) -->
+  <!-- Mobile Bottom Nav Fallback (only < 820px) -->
   <nav class="bottom-nav" aria-label="Navigasi bawah">
     <button class="bnav-btn active" data-nav="beranda" type="button">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 10v9a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-9"/></svg>
@@ -485,7 +502,7 @@
     </button>
   </nav>
 
-  <!-- ===================== MODAL: TAMBAH / EDIT TRANSAKSI (09C/09D/23/24) ===================== -->
+  <!-- MODAL: TAMBAH / EDIT TRANSAKSI -->
   <div class="modal-backdrop" id="modalTx" role="dialog" aria-modal="true" aria-labelledby="modalTxTitle">
     <div class="modal-sheet">
       <div class="modal-header">
@@ -547,7 +564,7 @@
     </div>
   </div>
 
-  <!-- ===================== MODAL: DETAIL TRANSAKSI BENTO (22) ===================== -->
+  <!-- MODAL: DETAIL TRANSAKSI BENTO -->
   <div class="modal-backdrop" id="modalTxDetail" role="dialog" aria-modal="true" aria-labelledby="modalTxDetailTitle">
     <div class="modal-sheet">
       <div class="modal-header">
@@ -558,7 +575,7 @@
     </div>
   </div>
 
-  <!-- ===================== MODAL: TAMBAH TAGIHAN (09B) ===================== -->
+  <!-- MODAL: TAMBAH TAGIHAN -->
   <div class="modal-backdrop" id="modalBill" role="dialog" aria-modal="true" aria-labelledby="modalBillTitle">
     <div class="modal-sheet">
       <div class="modal-header">
@@ -594,7 +611,7 @@
     </div>
   </div>
 
-  <!-- ===================== MODAL: BUAT TARGET TABUNGAN (14) ===================== -->
+  <!-- MODAL: BUAT TARGET TABUNGAN -->
   <div class="modal-backdrop" id="modalGoal" role="dialog" aria-modal="true" aria-labelledby="modalGoalTitle">
     <div class="modal-sheet">
       <div class="modal-header">
@@ -625,7 +642,7 @@
     </div>
   </div>
 
-  <!-- ===================== MODAL: TAMBAH SALDO TARGET (15/16/17) ===================== -->
+  <!-- MODAL: TAMBAH SALDO TARGET -->
   <div class="modal-backdrop" id="modalGoalTopup" role="dialog" aria-modal="true" aria-labelledby="modalGoalTopupTitle">
     <div class="modal-sheet">
       <div class="modal-header">
@@ -657,7 +674,7 @@
     </div>
   </div>
 
-  <!-- ===================== MODAL: TAMBAH / EDIT DOMPET (11) ===================== -->
+  <!-- MODAL: TAMBAH / EDIT DOMPET -->
   <div class="modal-backdrop" id="modalWallet" role="dialog" aria-modal="true" aria-labelledby="modalWalletTitle">
     <div class="modal-sheet">
       <div class="modal-header">
@@ -701,9 +718,9 @@
     </div>
   </div>
 
-  <!-- ===================== MODAL: SPLASH & MASUK DENGAN EMAIL (08 & 21) ===================== -->
+  <!-- MODAL: MASUK DENGAN EMAIL (Akun Dummy) -->
   <div class="modal-backdrop" id="modalLogin" role="dialog" aria-modal="true" aria-labelledby="modalLoginTitle">
-    <div class="modal-sheet" style="max-width:400px;">
+    <div class="modal-sheet" style="max-width:410px;">
       <div class="modal-header" style="margin-bottom:4px;">
         <span style="font-size:12px;color:var(--text-muted);font-weight:700;">Masuk ke Mmoney</span>
         <button class="modal-close" data-close-modal="modalLogin" type="button" aria-label="Tutup">×</button>
@@ -735,7 +752,7 @@
   <!-- Toast Container -->
   <div class="toast-wrap" id="toastWrap"></div>
 
-  <script src="data.js?v=20261225e"></script>
-  <script src="app.js?v=20261225e"></script>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
 </body>
 </html>

@@ -1,5 +1,5 @@
 /**
- * Mmoney Web — Logika State, Render UI, Modal & Event Handler
+ * Mmoney Web (Desktop Edition) — Logika State, Render UI, Modal & Event Handler
  */
 
 (function () {
@@ -10,6 +10,7 @@
     'budi123@com': 'Budi',
     'siti123@com': 'Siti'
   });
+
   let currentUser = loadDummySession();
   let state = loadState();
   let txDraftType = 'expense';
@@ -31,7 +32,7 @@
       }
       localStorage.removeItem(ACCOUNT_SESSION_KEY);
     } catch (e) {
-      localStorage.removeItem(ACCOUNT_SESSION_KEY);
+      try { localStorage.removeItem(ACCOUNT_SESSION_KEY); } catch (_) {}
     }
     return null;
   }
@@ -104,6 +105,7 @@
 
   function toast(msg) {
     const wrap = document.getElementById('toastWrap');
+    if (!wrap) return;
     const el = document.createElement('div');
     el.className = 'toast';
     el.textContent = msg;
@@ -115,8 +117,9 @@
     const splash = document.getElementById('splashScreen');
     if (!splash) return;
 
-    const alreadyShown = sessionStorage.getItem('mmoney_splash_seen') === '1';
-    const duration = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 500 : 2200;
+    let alreadyShown = false;
+    try { alreadyShown = sessionStorage.getItem('mmoney_splash_seen') === '1'; } catch (e) {}
+    const duration = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 400 : 1800;
 
     if (alreadyShown) {
       splash.classList.add('is-hidden');
@@ -124,11 +127,11 @@
       return;
     }
 
-    sessionStorage.setItem('mmoney_splash_seen', '1');
+    try { sessionStorage.setItem('mmoney_splash_seen', '1'); } catch (e) {}
     setTimeout(() => {
       splash.classList.add('is-hidden');
       splash.setAttribute('aria-hidden', 'true');
-      setTimeout(() => splash.remove(), 500);
+      setTimeout(() => splash.remove(), 480);
     }, duration);
   }
 
@@ -151,24 +154,32 @@
 
   function updateAuthUI() {
     const headerBtn = document.getElementById('headerAuthButton');
+    const desktopBtn = document.getElementById('desktopAuthButton');
     const profileAvatar = document.getElementById('profileAvatar');
     const profileName = document.getElementById('profileName');
     const profileEmail = document.getElementById('profileEmail');
     const profileStatus = document.getElementById('profileStatus');
+    const switchBtn = document.getElementById('btnSwitchAccount');
     const logoutBtn = document.getElementById('btnDummyLogout');
     const greeting = document.getElementById('homeGreeting');
 
     if (currentUser) {
       const name = currentUser.name || displayNameFromEmail(currentUser.email);
+      const init = getInitial(name);
       if (headerBtn) {
-        headerBtn.textContent = getInitial(name);
+        headerBtn.textContent = init;
         headerBtn.className = 'header-auth-btn logged-in';
         headerBtn.setAttribute('aria-label', `Profil ${name}`);
       }
-      if (profileAvatar) profileAvatar.textContent = getInitial(name);
+      if (desktopBtn) {
+        desktopBtn.innerHTML = `<span class="header-auth-dot">${escapeHtml(init)}</span><span>${escapeHtml(name)}</span>`;
+        desktopBtn.className = 'header-auth-btn logged-in';
+      }
+      if (profileAvatar) profileAvatar.textContent = init;
       if (profileName) profileName.textContent = name;
       if (profileEmail) profileEmail.textContent = currentUser.email;
       if (profileStatus) profileStatus.textContent = 'Akun pribadi · Data tersimpan di browser';
+      if (switchBtn) switchBtn.style.display = 'flex';
       if (logoutBtn) logoutBtn.style.display = 'flex';
       if (greeting) greeting.textContent = `Halo, ${name} 👋`;
     } else {
@@ -177,10 +188,15 @@
         headerBtn.className = 'header-auth-btn';
         headerBtn.setAttribute('aria-label', 'Masuk');
       }
+      if (desktopBtn) {
+        desktopBtn.textContent = 'Masuk';
+        desktopBtn.className = 'header-auth-btn';
+      }
       if (profileAvatar) profileAvatar.textContent = '?';
       if (profileName) profileName.textContent = 'Belum masuk';
       if (profileEmail) profileEmail.textContent = 'Masuk untuk menyimpan data akun';
       if (profileStatus) profileStatus.textContent = 'Mode lokal';
+      if (switchBtn) switchBtn.style.display = 'none';
       if (logoutBtn) logoutBtn.style.display = 'none';
       if (greeting) greeting.textContent = 'Halo, pengunjung 👋';
     }
@@ -189,7 +205,6 @@
   function startLiveDate() {
     const el = document.getElementById('liveDateTime');
     if (!el) return;
-
     const now = new Date();
     el.textContent = now.toLocaleDateString('id-ID', {
       weekday: 'long',
@@ -203,8 +218,6 @@
   /* ---------------- Theme ---------------- */
   function applyTheme() {
     document.documentElement.setAttribute('data-theme', state.theme);
-    const label = document.getElementById('sidebarThemeLabel');
-    if (label) label.textContent = state.theme === 'dark' ? 'Tema gelap' : 'Tema terang';
     document.querySelectorAll('[data-theme-btn]').forEach(btn => {
       btn.classList.toggle('active', btn.dataset.themeBtn === state.theme);
     });
@@ -221,7 +234,7 @@
     state.activeView = view;
     document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + view));
     document.querySelectorAll('[data-nav]').forEach(el => {
-      if (el.classList.contains('brand')) return;
+      if (el.classList.contains('brand') || el.classList.contains('kpi-card') || el.classList.contains('btn') || el.classList.contains('link-action')) return;
       el.classList.toggle('active', el.dataset.nav === view);
     });
     saveState();
@@ -262,10 +275,9 @@
       html += `<div class="cal-day empty"></div>`;
     }
 
+    const now = new Date();
     for (let d = 1; d <= daysInMonth; d++) {
       const billsOnDay = dueMap[d] || [];
-      const hasUnpaid = billsOnDay.some(b => !b.paid);
-      const now = new Date();
       const isToday = year === now.getFullYear() && month === now.getMonth() && d === now.getDate();
       const isSelected = d === state.calSelectedDay;
       const cls = [
@@ -274,7 +286,7 @@
         billsOnDay.length ? 'has-bill' : '',
         isSelected ? 'selected' : ''
       ].filter(Boolean).join(' ');
-      html += `<button type="button" class="${cls}" data-cal-day="${d}" title="${billsOnDay.length ? billsOnDay.map(b => b.name).join(', ') : ''}">${d}${hasUnpaid && !isSelected ? '' : ''}</button>`;
+      html += `<button type="button" class="${cls}" data-cal-day="${d}" title="${billsOnDay.length ? escapeHtml(billsOnDay.map(b => b.name).join(', ')) : ''}">${d}</button>`;
     }
 
     html += `</div>`;
@@ -322,7 +334,6 @@
     const el = document.getElementById(targetId);
     if (!el) return;
 
-    // 7-day window ending today
     const days = [];
     const now = new Date();
     for (let i = 6; i >= 0; i--) {
@@ -388,31 +399,53 @@
     document.getElementById('homeHeroIncome').textContent = '+ ' + formatRp(monthInc);
     document.getElementById('homeHeroExpense').textContent = '− ' + formatRp(monthExp);
 
+    // Desktop KPI Side Cards
+    const billsTotal = state.bills.reduce((s, b) => s + Number(b.amount || 0), 0);
+    const unpaidCount = state.bills.filter(b => !b.paid).length;
+    document.getElementById('homeKpiBills').textContent = formatRp(billsTotal);
+    document.getElementById('homeKpiBillsMeta').textContent = state.bills.length
+      ? `${state.bills.length} terjadwal · ${unpaidCount} belum bayar`
+      : 'Belum ada tagihan';
+
+    const goalsTotal = state.goals.reduce((s, g) => s + Number(g.saved || 0), 0);
+    document.getElementById('homeKpiGoals').textContent = formatRp(goalsTotal);
+    document.getElementById('homeKpiGoalsMeta').textContent = state.goals.length
+      ? `Dari ${state.goals.length} target aktif`
+      : 'Belum ada target aktif';
+
     // Wallet selector grid
     const wGrid = document.getElementById('homeWalletGrid');
-    wGrid.innerHTML = state.wallets.map(w => {
-      const pal = getPalette(w.colorKey);
-      const isSel = state.homeWalletFilter === w.id;
-      return `
-        <button type="button" class="wallet-card ${isSel ? 'selected' : ''}" data-select-home-wallet="${w.id}">
-          <div class="wallet-icon-box" style="background:${pal.bg};">${escapeHtml(w.icon)}</div>
-          <div style="min-width:0;">
-            <div class="wallet-name">${escapeHtml(w.name)}</div>
-            <div class="wallet-type">${escapeHtml(w.type)}</div>
-            <div class="wallet-bal tabular">${formatRp(w.balance)}</div>
-          </div>
-        </button>
-      `;
-    }).join('');
+    if (!state.wallets.length) {
+      wGrid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">
+        <span>Belum ada dompet. Buat dompet pertamamu agar bisa mulai mencatat transaksi.</span>
+        <button type="button" class="btn btn-sm btn-primary" id="btnEmptyAddWallet">+ Tambah dompet</button>
+      </div>`;
+      wGrid.querySelector('#btnEmptyAddWallet').onclick = () => openWalletModal('');
+    } else {
+      wGrid.innerHTML = state.wallets.map(w => {
+        const pal = getPalette(w.colorKey);
+        const isSel = state.homeWalletFilter === w.id;
+        return `
+          <button type="button" class="wallet-card ${isSel ? 'selected' : ''}" data-select-home-wallet="${w.id}">
+            <div class="wallet-icon-box" style="background:${pal.bg};">${escapeHtml(w.icon)}</div>
+            <div style="min-width:0;">
+              <div class="wallet-name">${escapeHtml(w.name)}</div>
+              <div class="wallet-type">${escapeHtml(w.type)}</div>
+              <div class="wallet-bal tabular">${formatRp(w.balance)}</div>
+            </div>
+          </button>
+        `;
+      }).join('');
 
-    wGrid.querySelectorAll('[data-select-home-wallet]').forEach(btn => {
-      btn.onclick = () => {
-        const id = btn.dataset.selectHomeWallet;
-        state.homeWalletFilter = state.homeWalletFilter === id ? 'all' : id;
-        saveState();
-        renderBeranda();
-      };
-    });
+      wGrid.querySelectorAll('[data-select-home-wallet]').forEach(btn => {
+        btn.onclick = () => {
+          const id = btn.dataset.selectHomeWallet;
+          state.homeWalletFilter = state.homeWalletFilter === id ? 'all' : id;
+          saveState();
+          renderBeranda();
+        };
+      });
+    }
 
     // Target Preview (top 2)
     const tPrev = document.getElementById('homeTargetPreview');
@@ -440,11 +473,10 @@
       .filter(t => state.homeWalletFilter === 'all' || t.walletId === state.homeWalletFilter)
       .slice()
       .sort((a, b) => (b.date + (b.time || '')).localeCompare(a.date + (a.time || '')))
-      .slice(0, 5);
+      .slice(0, 6);
 
     renderTxRows(document.getElementById('homeRecentTx'), recentTx);
 
-    // Calendar & Weekly Chart
     renderCalendar('homeCalendarCard');
     const weekExp = state.transactions.filter(t => t.type === 'expense' && (state.homeWalletFilter === 'all' || t.walletId === state.homeWalletFilter));
     renderWeeklyChart('homeWeeklyChart', weekExp, 'homePeakDayLabel');
@@ -491,6 +523,7 @@
     const unpaidBills = state.bills.filter(b => !b.paid);
     const total = state.bills.reduce((s, b) => s + Number(b.amount || 0), 0);
     const now = new Date();
+    const curMonthShort = MONTH_SHORT[now.getMonth()];
     document.getElementById('billsListHeading').textContent =
       `Akan datang · ${now.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' })}`;
 
@@ -521,7 +554,7 @@
               <div style="font-weight:700;font-size:14px;${b.paid ? 'text-decoration:line-through;' : ''}">${escapeHtml(b.name)}</div>
               <div style="font-size:12px;color:var(--text-muted);display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
                 <span class="tag-pill">${escapeHtml(b.category)}</span>
-                <span>Jatuh tempo ${b.day} Des</span>
+                <span>Jatuh tempo ${b.day} ${curMonthShort}</span>
               </div>
             </div>
           </div>
@@ -539,7 +572,7 @@
           bill.paid = !bill.paid;
           saveState();
           renderTagihan();
-          renderCalendar('homeCalendarCard');
+          renderBeranda();
           toast(bill.paid ? `${bill.name} ditandai lunas` : `${bill.name} dikembalikan ke belum bayar`);
         };
       });
@@ -550,7 +583,7 @@
           state.bills = state.bills.filter(x => x.id !== btn.dataset.delBill);
           saveState();
           renderTagihan();
-          renderCalendar('homeCalendarCard');
+          renderBeranda();
           if (bill) toast(`Tagihan ${bill.name} dihapus`);
         };
       });
@@ -598,12 +631,10 @@
     document.getElementById('statsBreakdownTitle').textContent = isExp ? 'Ke mana uangmu pergi?' : 'Dari mana pemasukanmu?';
     document.getElementById('statsTxCountLabel').textContent = `${baseFiltered.length} transaksi`;
 
-    // Comparison vs previous month if viewing the current month
     const cmpEl = document.getElementById('statsTotalCompare');
-    if (state.statsMonth === formatLocalDate(now).slice(0, 7)) {
-      const previousMonthStr = previousMonth;
+    if (state.statsMonth === currentMonth) {
       const prevTotal = state.transactions
-        .filter(t => t.type === state.statsType && t.date.startsWith(previousMonthStr) && (state.statsWallet === 'all' || t.walletId === state.statsWallet))
+        .filter(t => t.type === state.statsType && t.date.startsWith(previousMonth) && (state.statsWallet === 'all' || t.walletId === state.statsWallet))
         .reduce((s, t) => s + t.amount, 0);
       if (prevTotal > 0) {
         const diff = Math.round(((total - prevTotal) / prevTotal) * 100);
@@ -619,7 +650,6 @@
       cmpEl.className = 'text-pos-hero';
     }
 
-    // Group by category
     const catMap = {};
     baseFiltered.forEach(t => {
       catMap[t.category] = (catMap[t.category] || 0) + t.amount;
@@ -652,7 +682,6 @@
       }).join('');
     }
 
-    // Dynamic Insight
     const insightEl = document.getElementById('statsInsightText');
     if (sortedCats.length) {
       const [topName, topVal] = sortedCats[0];
@@ -664,10 +693,8 @@
       insightEl.textContent = 'Belum ada transaksi di periode ini. Mulai catat transaksi harianmu untuk melihat insight otomatis.';
     }
 
-    // Weekly chart
     renderWeeklyChart('statsWeeklyChart', baseFiltered, 'statsAvgLabel');
 
-    // Search-filtered transaction list
     const q = (state.statsSearch || '').trim().toLowerCase();
     const txSearched = baseFiltered
       .filter(t => !q || `${t.title} ${t.category} ${t.note}`.toLowerCase().includes(q))
@@ -723,13 +750,18 @@
     document.getElementById('walletsCountText').textContent = `${state.wallets.length} dompet terdaftar`;
 
     const grid = document.getElementById('walletsManageGrid');
+    if (!state.wallets.length) {
+      grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">Belum ada dompet terdaftar. Klik <b>+ Tambah dompet</b> untuk memulai.</div>`;
+      return;
+    }
+
     grid.innerHTML = state.wallets.map(w => {
       const pal = getPalette(w.colorKey);
       const isHomeActive = state.homeWalletFilter === w.id;
       return `
         <div class="card" style="background:${pal.bg};display:flex;align-items:center;justify-content:space-between;gap:14px;">
           <div style="display:flex;align-items:center;gap:14px;min-width:0;">
-            <div class="wallet-icon-box" style="background:var(--bg-surface);width:44px;height:44px;font-size:20px;">${escapeHtml(w.icon)}</div>
+            <div class="wallet-icon-box" style="background:var(--bg-surface);width:46px;height:46px;font-size:20px;">${escapeHtml(w.icon)}</div>
             <div style="min-width:0;">
               <div style="font-weight:800;font-size:16px;">${escapeHtml(w.name)}</div>
               <div style="font-size:12px;color:var(--text-secondary);">${escapeHtml(w.type)}${isHomeActive ? ' · Aktif di Beranda' : ''}</div>
@@ -792,12 +824,8 @@
   }
 
   /* ---------------- Modals Logic ---------------- */
-  function openModal(id) {
-    document.getElementById(id).classList.add('open');
-  }
-  function closeModal(id) {
-    document.getElementById(id).classList.remove('open');
-  }
+  function openModal(id) { document.getElementById(id).classList.add('open'); }
+  function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 
   function renderTxCategoryChips() {
     const list = state.categories[txDraftType] || [];
@@ -826,6 +854,7 @@
     if (!state.wallets.length) {
       toast('Tambahkan dompet dulu sebelum mencatat transaksi');
       navigate('dompet');
+      openWalletModal('');
       return;
     }
     const editTx = opts.editId ? state.transactions.find(t => t.id === opts.editId) : null;
@@ -895,9 +924,7 @@
 
     content.querySelector('#btnDetailDelete').onclick = () => {
       const wObj = getWallet(t.walletId);
-      if (wObj) {
-        wObj.balance += (t.type === 'expense' ? t.amount : -t.amount);
-      }
+      if (wObj) wObj.balance += (t.type === 'expense' ? t.amount : -t.amount);
       state.transactions = state.transactions.filter(x => x.id !== t.id);
       saveState();
       closeModal('modalTxDetail');
@@ -998,15 +1025,18 @@
   document.getElementById('btnSidebarAdd').onclick = () => openTxModal();
   document.getElementById('btnMobileAdd').onclick = () => openTxModal();
 
-  document.getElementById('headerAuthButton').onclick = () => {
-    if (currentUser) {
-      navigate('profil');
-    } else {
-      openModal('modalLogin');
-    }
+  const handleAuthClick = () => {
+    if (currentUser) navigate('profil');
+    else openModal('modalLogin');
   };
-
-  document.getElementById('btnOpenLoginPreview').onclick = () => openModal('modalLogin');
+  const openAccountSwitcher = () => {
+    const sel = document.getElementById('loginEmailDemo');
+    if (sel && currentUser) sel.value = currentUser.email;
+    openModal('modalLogin');
+  };
+  document.getElementById('headerAuthButton').onclick = handleAuthClick;
+  document.getElementById('desktopAuthButton').onclick = handleAuthClick;
+  document.getElementById('btnSwitchAccount').onclick = openAccountSwitcher;
 
   document.getElementById('btnDummyLogin').onclick = () => {
     const email = document.getElementById('loginEmailDemo').value;
@@ -1016,7 +1046,7 @@
     }
     const name = DUMMY_ACCOUNTS[email];
     currentUser = { email, name };
-    localStorage.setItem(ACCOUNT_SESSION_KEY, JSON.stringify(currentUser));
+    try { localStorage.setItem(ACCOUNT_SESSION_KEY, JSON.stringify(currentUser)); } catch (e) {}
     state = loadState();
     saveState();
     closeModal('modalLogin');
@@ -1028,14 +1058,13 @@
   document.getElementById('btnDummyLogout').onclick = () => {
     saveState();
     currentUser = null;
-    localStorage.removeItem(ACCOUNT_SESSION_KEY);
+    try { localStorage.removeItem(ACCOUNT_SESSION_KEY); } catch (e) {}
     state = structuredClone(DEFAULT_STATE);
     updateAuthUI();
     navigate('beranda');
     toast('Berhasil keluar akun');
   };
 
-  document.getElementById('sidebarThemeToggle').onclick = () => toggleTheme();
   document.querySelectorAll('[data-theme-btn]').forEach(btn => {
     btn.onclick = () => toggleTheme(btn.dataset.themeBtn);
   });
@@ -1107,14 +1136,10 @@
   });
 
   document.querySelectorAll('[data-nom]').forEach(btn => {
-    btn.onclick = () => {
-      document.getElementById('txAmount').value = btn.dataset.nom;
-    };
+    btn.onclick = () => { document.getElementById('txAmount').value = btn.dataset.nom; };
   });
   document.querySelectorAll('[data-topup]').forEach(btn => {
-    btn.onclick = () => {
-      document.getElementById('topupAmount').value = btn.dataset.topup;
-    };
+    btn.onclick = () => { document.getElementById('topupAmount').value = btn.dataset.topup; };
   });
 
   document.getElementById('btnQuickManageCat').onclick = () => {
@@ -1182,8 +1207,7 @@
     state.bills.push({ id: uid('b'), name, amount, day, category, paid: false });
     saveState();
     closeModal('modalBill');
-    renderTagihan();
-    renderCalendar('homeCalendarCard');
+    renderAll();
     toast(`Tagihan "${name}" ditambahkan`);
   };
 
@@ -1322,7 +1346,6 @@
   updateAuthUI();
   navigate(state.activeView || 'beranda');
 })();
-
 // Fix: deteksi keyboard HP supaya navbar bawah tidak ikut naik
 (function () {
   const vv = window.visualViewport;

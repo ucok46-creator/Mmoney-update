@@ -1660,10 +1660,12 @@ select:focus-visible {
 .bottom-nav {
   display: flex;
   bottom: max(8px, env(safe-area-inset-bottom));
-  left: 50%;
-  right: auto;
+  left: 0;
+  right: 0;
   width: min(414px, calc(100vw - 16px));
-  transform: translateX(-50%);
+  height: 70px;
+  margin: 0 auto;
+  box-sizing: border-box;
   border-radius: 18px;
   padding: 6px 4px;
   z-index: 30;
@@ -1754,8 +1756,11 @@ select:focus-visible {
   .bottom-nav {
     display: flex;
     bottom: max(8px, env(safe-area-inset-bottom));
-    left: 8px;
-    right: 8px;
+    left: 0;
+    right: 0;
+    width: min(414px, calc(100vw - 16px));
+    height: 70px;
+    margin: 0 auto;
     border-radius: 18px;
     padding: 6px 4px;
   }

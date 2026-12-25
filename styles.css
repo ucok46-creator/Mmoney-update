@@ -1805,3 +1805,5 @@ html:has(.modal-backdrop.open) body { overflow: hidden; }
 
 /* Fix: sembunyikan navbar bawah saat keyboard muncul */
 body.keyboard-open .bottom-nav { display: none !important; }
+/* Sisain tempat scrollbar biar halaman nggak geser */
+html { scrollbar-gutter: stable; }

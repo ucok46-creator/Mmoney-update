@@ -109,28 +109,18 @@
     }[s]));
   }
 
-  function startLiveClock() {
+  function startLiveDate() {
     const el = document.getElementById('liveDateTime');
     if (!el) return;
 
-    const update = () => {
-      const now = new Date();
-      el.textContent = `${now.toLocaleDateString('id-ID', {
-        weekday: 'long',
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric',
-        timeZone: 'Asia/Jakarta'
-      })} · ${now.toLocaleTimeString('id-ID', {
-        hour: '2-digit',
-        minute: '2-digit',
-        second: '2-digit',
-        timeZone: 'Asia/Jakarta'
-      })} WIB`;
-    };
-
-    update();
-    setInterval(update, 1000);
+    const now = new Date();
+    el.textContent = now.toLocaleDateString('id-ID', {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+      timeZone: 'Asia/Jakarta'
+    });
   }
 
   /* ---------------- Theme ---------------- */
@@ -1211,6 +1201,6 @@
 
   // Boot
   startSplash();
-  startLiveClock();
+  startLiveDate();
   navigate(state.activeView || 'beranda');
 })();

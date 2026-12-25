@@ -1322,3 +1322,24 @@
   updateAuthUI();
   navigate(state.activeView || 'beranda');
 })();
+
+// Fix: deteksi keyboard HP supaya navbar bawah tidak ikut naik
+(function () {
+  const vv = window.visualViewport;
+  const TYPING = 'textarea, input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]):not([type=date]):not([type=hidden])';
+  let width = window.innerWidth;
+  let fullHeight = 0;
+
+  function update() {
+    const height = vv ? vv.height * vv.scale : window.innerHeight;
+    if (window.innerWidth !== width) { width = window.innerWidth; fullHeight = 0; }
+    fullHeight = Math.max(fullHeight, height);
+    const typing = !!document.activeElement && document.activeElement.matches(TYPING);
+    document.body.classList.toggle('keyboard-open', typing && fullHeight - height > 150);
+  }
+
+  (vv || window).addEventListener('resize', update);
+  document.addEventListener('focusin', update);
+  document.addEventListener('focusout', () => setTimeout(update, 0));
+  update();
+})();

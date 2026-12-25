@@ -1938,3 +1938,12 @@ select:focus-visible {
     align-items: flex-start;
   }
 }
+
+/* Fix: kunci scroll halaman saat pop up terbuka */
+html:has(.modal-backdrop.open),
+html:has(.modal-backdrop.open) body { overflow: hidden; }
+.modal-backdrop { touch-action: none; overscroll-behavior: contain; }
+.modal-sheet { touch-action: pan-y; overscroll-behavior: contain; }
+
+/* Fix: sembunyikan navbar bawah saat keyboard muncul */
+body.keyboard-open .bottom-nav { display: none !important; }

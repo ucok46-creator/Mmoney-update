@@ -1366,3 +1366,23 @@
   document.addEventListener('focusout', () => setTimeout(update, 0));
   update();
 })();
+
+// Tombol sembunyikan / tampilkan sidebar (pilihan diingat)
+(function () {
+  const btn = document.getElementById('btnSidebarToggle');
+  if (!btn) return;
+  const KEY = 'mmoney_sidebar_hidden';
+  function apply(hidden) {
+    document.body.classList.toggle('sidebar-hidden', hidden);
+    btn.setAttribute('aria-expanded', String(!hidden));
+    btn.setAttribute('aria-label', hidden ? 'Tampilkan sidebar' : 'Sembunyikan sidebar');
+  }
+  let saved = false;
+  try { saved = localStorage.getItem(KEY) === '1'; } catch (e) {}
+  apply(saved);
+  btn.addEventListener('click', () => {
+    const hidden = !document.body.classList.contains('sidebar-hidden');
+    apply(hidden);
+    try { localStorage.setItem(KEY, hidden ? '1' : '0'); } catch (e) {}
+  });
+})();

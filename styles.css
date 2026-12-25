@@ -1807,3 +1807,9 @@ html:has(.modal-backdrop.open) body { overflow: hidden; }
 body.keyboard-open .bottom-nav { display: none !important; }
 /* Sisain tempat scrollbar biar halaman nggak geser */
 html { scrollbar-gutter: stable; }
+
+/* Sidebar bisa disembunyikan (desktop) */
+.sidebar { transition: margin-left .25s ease, visibility .25s; }
+body.sidebar-hidden .sidebar { margin-left: -260px; visibility: hidden; }
+.sidebar-toggle { display: grid; place-items: center; width: 34px; height: 34px; border: 0; border-radius: 8px; background: transparent; color: var(--text-muted); cursor: pointer; }
+.sidebar-toggle:hover { background: var(--accent-soft); color: var(--accent); }

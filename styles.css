@@ -475,6 +475,29 @@ select:focus-visible {
   flex-direction: column;
 }
 
+.header-auth-btn {
+  min-height: 34px;
+  padding: 7px 12px;
+  border-radius: 99px;
+  border: 1.25px solid var(--border-ink);
+  background: var(--accent);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 800;
+  box-shadow: var(--shadow-card);
+}
+
+.header-auth-btn.logged-in {
+  width: 34px;
+  height: 34px;
+  min-height: 34px;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--pastel-lavender);
+  color: var(--text-primary);
+  font-size: 12px;
+}
+
 .mobile-topbar {
   display: none;
   align-items: center;

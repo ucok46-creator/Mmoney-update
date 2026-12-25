@@ -3,6 +3,14 @@
  */
 
 (function () {
+  const ACCOUNT_SESSION_KEY = 'mmoney_dummy_session_v1';
+  const ACCOUNT_STATE_PREFIX = 'mmoney_dummy_state_';
+  const DUMMY_ACCOUNTS = Object.freeze({
+    'ucok123@com': 'Ucok',
+    'budi123@com': 'Budi',
+    'siti123@com': 'Siti'
+  });
+  let currentUser = loadDummySession();
   let state = loadState();
   let txDraftType = 'expense';
   let txDraftCat = '';
@@ -11,9 +19,28 @@
   let walletDraftColor = 'mint';
   let activeDetailTxId = null;
 
+  function accountStateKey(email) {
+    return ACCOUNT_STATE_PREFIX + encodeURIComponent(String(email || '').toLowerCase());
+  }
+
+  function loadDummySession() {
+    try {
+      const session = JSON.parse(localStorage.getItem(ACCOUNT_SESSION_KEY));
+      if (session && DUMMY_ACCOUNTS[session.email]) {
+        return { email: session.email, name: DUMMY_ACCOUNTS[session.email] };
+      }
+      localStorage.removeItem(ACCOUNT_SESSION_KEY);
+    } catch (e) {
+      localStorage.removeItem(ACCOUNT_SESSION_KEY);
+    }
+    return null;
+  }
+
   function loadState() {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
+      const raw = currentUser
+        ? localStorage.getItem(accountStateKey(currentUser.email))
+        : null;
       if (raw) {
         const parsed = JSON.parse(raw);
         const loaded = Object.assign(structuredClone(DEFAULT_STATE), parsed);
@@ -30,7 +57,9 @@
 
   function saveState() {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      if (currentUser) {
+        localStorage.setItem(accountStateKey(currentUser.email), JSON.stringify(state));
+      }
     } catch (e) {}
   }
 
@@ -107,6 +136,54 @@
     return String(str || '').replace(/[&<>"']/g, s => ({
       '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
     }[s]));
+  }
+
+  function displayNameFromEmail(email) {
+    const localPart = String(email || '').split('@')[0].replace(/[._-]+/g, ' ').trim();
+    if (!localPart) return 'Pengguna';
+    return localPart.split(/\s+/).map(part => part.charAt(0).toUpperCase() + part.slice(1)).join(' ');
+  }
+
+  function getInitial(name) {
+    const clean = String(name || '').trim();
+    return clean ? clean.charAt(0).toUpperCase() : '?';
+  }
+
+  function updateAuthUI() {
+    const headerBtn = document.getElementById('headerAuthButton');
+    const profileAvatar = document.getElementById('profileAvatar');
+    const profileName = document.getElementById('profileName');
+    const profileEmail = document.getElementById('profileEmail');
+    const profileStatus = document.getElementById('profileStatus');
+    const logoutBtn = document.getElementById('btnDummyLogout');
+    const greeting = document.getElementById('homeGreeting');
+
+    if (currentUser) {
+      const name = currentUser.name || displayNameFromEmail(currentUser.email);
+      if (headerBtn) {
+        headerBtn.textContent = getInitial(name);
+        headerBtn.className = 'header-auth-btn logged-in';
+        headerBtn.setAttribute('aria-label', `Profil ${name}`);
+      }
+      if (profileAvatar) profileAvatar.textContent = getInitial(name);
+      if (profileName) profileName.textContent = name;
+      if (profileEmail) profileEmail.textContent = currentUser.email;
+      if (profileStatus) profileStatus.textContent = 'Akun pribadi · Data tersimpan di browser';
+      if (logoutBtn) logoutBtn.style.display = 'flex';
+      if (greeting) greeting.textContent = `Halo, ${name} 👋`;
+    } else {
+      if (headerBtn) {
+        headerBtn.textContent = 'Masuk';
+        headerBtn.className = 'header-auth-btn';
+        headerBtn.setAttribute('aria-label', 'Masuk');
+      }
+      if (profileAvatar) profileAvatar.textContent = '?';
+      if (profileName) profileName.textContent = 'Belum masuk';
+      if (profileEmail) profileEmail.textContent = 'Masuk untuk menyimpan data akun';
+      if (profileStatus) profileStatus.textContent = 'Mode lokal';
+      if (logoutBtn) logoutBtn.style.display = 'none';
+      if (greeting) greeting.textContent = 'Halo, pengunjung 👋';
+    }
   }
 
   function startLiveDate() {
@@ -746,6 +823,11 @@
   }
 
   function openTxModal(opts = {}) {
+    if (!state.wallets.length) {
+      toast('Tambahkan dompet dulu sebelum mencatat transaksi');
+      navigate('dompet');
+      return;
+    }
     const editTx = opts.editId ? state.transactions.find(t => t.id === opts.editId) : null;
     document.getElementById('modalTxTitle').textContent = editTx ? 'Edit Transaksi' : 'Tambah Transaksi';
     document.getElementById('txEditId').value = editTx ? editTx.id : '';
@@ -915,6 +997,43 @@
 
   document.getElementById('btnSidebarAdd').onclick = () => openTxModal();
   document.getElementById('btnMobileAdd').onclick = () => openTxModal();
+
+  document.getElementById('headerAuthButton').onclick = () => {
+    if (currentUser) {
+      navigate('profil');
+    } else {
+      openModal('modalLogin');
+    }
+  };
+
+  document.getElementById('btnOpenLoginPreview').onclick = () => openModal('modalLogin');
+
+  document.getElementById('btnDummyLogin').onclick = () => {
+    const email = document.getElementById('loginEmailDemo').value;
+    if (!DUMMY_ACCOUNTS[email]) {
+      toast('Pilih salah satu akun dummy');
+      return;
+    }
+    const name = DUMMY_ACCOUNTS[email];
+    currentUser = { email, name };
+    localStorage.setItem(ACCOUNT_SESSION_KEY, JSON.stringify(currentUser));
+    state = loadState();
+    saveState();
+    closeModal('modalLogin');
+    updateAuthUI();
+    navigate('beranda');
+    toast(`Masuk sebagai ${name}`);
+  };
+
+  document.getElementById('btnDummyLogout').onclick = () => {
+    saveState();
+    currentUser = null;
+    localStorage.removeItem(ACCOUNT_SESSION_KEY);
+    state = structuredClone(DEFAULT_STATE);
+    updateAuthUI();
+    navigate('beranda');
+    toast('Berhasil keluar akun');
+  };
 
   document.getElementById('sidebarThemeToggle').onclick = () => toggleTheme();
   document.querySelectorAll('[data-theme-btn]').forEach(btn => {
@@ -1146,8 +1265,6 @@
     toast('Dompet dihapus');
   };
 
-  document.getElementById('btnOpenLoginPreview').onclick = () => openModal('modalLogin');
-
   document.getElementById('btnExportCsv').onclick = () => {
     const rows = [['Tanggal', 'Jam', 'Jenis', 'Kategori', 'Keterangan', 'Nominal', 'Dompet', 'Catatan']];
     state.transactions.forEach(t => {
@@ -1202,5 +1319,6 @@
   // Boot
   startSplash();
   startLiveDate();
+  updateAuthUI();
   navigate(state.activeView || 'beranda');
 })();

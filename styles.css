@@ -1808,14 +1808,14 @@ body.keyboard-open .bottom-nav { display: none !important; }
 /* Sisain tempat scrollbar biar halaman nggak geser */
 html { scrollbar-gutter: stable; }
 
-/* Sidebar bisa disembunyikan (desktop) */
-.sidebar { transition: width .25s ease; }
-body.sidebar-hidden .sidebar { width: 76px; padding-left: 12px; padding-right: 12px; overflow-x: hidden; }
-body.sidebar-hidden .sidebar :is(.brand-text, .nav-label, .nav-badge, kbd),
-body.sidebar-hidden .sidebar :is(.nav-item, .sidebar-footer button) > span:not(.avatar),
-body.sidebar-hidden .sidebar .btn-quick-add > span:not(:first-child) { display: none; }
-body.sidebar-hidden .sidebar :is(.brand, .nav-item, .btn-quick-add, .sidebar-footer button) { justify-content: center; padding-left: 0; padding-right: 0; }
+/* Sidebar bisa diciutkan (desktop): ikon diam di tempat, teks memudar halus */
+.sidebar { overflow-x: hidden; white-space: nowrap; transition: width .3s cubic-bezier(.4, 0, .2, 1); }
+.sidebar :is(.brand, .nav-item, .btn-quick-add, .sidebar-footer button) { overflow: hidden; flex-shrink: 0; }
+.sidebar :is(.brand-logo, svg, .btn-quick-add-inner > span:first-child) { flex-shrink: 0; }
+.sidebar :is(.brand-text, .nav-label, .nav-badge, .kbd-hint, .nav-item > span, .sidebar-footer button > span:not(.avatar), .btn-quick-add-inner > span:last-child) { transition: opacity .2s ease; }
+body.sidebar-hidden .sidebar { width: 84px; }
+body.sidebar-hidden .sidebar :is(.brand-text, .nav-label, .nav-badge, .kbd-hint, .nav-item > span, .sidebar-footer button > span:not(.avatar), .btn-quick-add-inner > span:last-child) { opacity: 0; pointer-events: none; }
+body.sidebar-hidden .sidebar .btn-quick-add { padding-left: 18px; padding-right: 0; justify-content: flex-start; }
+@media (prefers-reduced-motion: reduce) { .sidebar, .sidebar * { transition: none !important; } }
 .sidebar-toggle { display: grid; place-items: center; width: 34px; height: 34px; border: 0; border-radius: 8px; background: transparent; color: var(--text-muted); cursor: pointer; }
 .sidebar-toggle:hover { background: var(--accent-soft); color: var(--accent); }
-body.sidebar-hidden .sidebar .btn-quick-add > * { display: none; }
-body.sidebar-hidden .sidebar .btn-quick-add::after { content: "+"; font-size: 22px; line-height: 1.2; }
